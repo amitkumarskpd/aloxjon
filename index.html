@@ -1,0 +1,981 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aloxjon | Amit Kumar</title>
+
+<style>
+:root{
+ --bg:#f5f6fc;
+ --card:#ffffff;
+ --text:#20243a;
+ --muted:#777d91;
+ --accent:#7055e8;
+ --border:#e8e8f0;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+
+.auth-screen{
+ min-height:100vh;
+ display:grid;
+ place-items:center;
+ padding:20px;
+}
+.auth-card{
+ width:100%;
+ max-width:430px;
+ padding:30px;
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:23px;
+ box-shadow:0 15px 45px #25204b12;
+ text-align:center;
+}
+.logo{
+ font-size:34px;
+ font-weight:800;
+ color:var(--accent);
+ margin-bottom:8px;
+}
+.muted{color:var(--muted);font-size:14px}
+.auth-card h2{margin:23px 0 15px}
+.auth-card input,.auth-card select{
+ width:100%;
+ padding:14px;
+ border:1px solid var(--border);
+ border-radius:11px;
+ margin:7px 0;
+ outline:none;
+ background:white;
+ color:#20243a;
+}
+.auth-card input:focus,.auth-card select:focus{
+ border-color:var(--accent);
+}
+.primary,.secondary{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:11px;
+ font-weight:bold;
+ margin-top:12px;
+}
+.primary{background:var(--accent);color:white}
+.secondary{background:#f0edff;color:var(--accent)}
+.primary:hover{filter:brightness(.95)}
+.password-wrap{position:relative;width:100%}
+.password-wrap input{padding-right:48px}
+.eye-btn{
+ position:absolute;
+ right:10px;
+ top:50%;
+ transform:translateY(-50%);
+ border:0;
+ background:transparent;
+ color:var(--accent);
+ font-size:17px;
+ padding:7px;
+}
+.divider{border-top:1px solid var(--border);margin:22px 0}
+.message{font-size:13px;margin-top:13px;color:#d04c4c}
+.success{color:#16844b}
+.phone-row{
+ display:grid;
+ grid-template-columns:105px 1fr;
+ gap:8px;
+}
+.phone-row select{min-width:0}
+.phone-row input{min-width:0}
+.method-btn{
+ border:1px solid var(--border);
+ background:white;
+ border-radius:12px;
+ padding:14px;
+ width:100%;
+ margin:6px 0;
+ text-align:left;
+ color:var(--text);
+}
+.method-btn:hover,.method-btn.selected{
+ border-color:var(--accent);
+ background:#f6f3ff;
+}
+.otp-box{
+ display:flex;
+ gap:7px;
+ margin:15px 0;
+}
+.otp-box input{
+ text-align:center;
+ font-size:22px;
+ font-weight:bold;
+}
+.back-btn{
+ border:0;
+ background:transparent;
+ color:var(--accent);
+ padding:10px 0;
+}
+.step-line{
+ height:5px;
+ border-radius:10px;
+ background:#eeeaf9;
+ margin:15px 0 20px;
+ overflow:hidden;
+}
+.step-progress{
+ height:100%;
+ width:20%;
+ background:var(--accent);
+ transition:width .2s;
+}
+.step-label{font-size:12px;color:var(--muted)}
+#appScreen{display:none}
+header{
+ height:68px;
+ background:white;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 25px;
+ position:sticky;
+ top:0;
+ z-index:5;
+}
+header strong{font-size:25px;color:var(--accent)}
+.layout{display:flex;min-height:calc(100vh - 68px)}
+nav{
+ width:220px;
+ padding:20px 12px;
+ background:white;
+ border-right:1px solid var(--border);
+}
+nav button{
+ display:block;
+ width:100%;
+ border:0;
+ background:transparent;
+ text-align:left;
+ padding:15px;
+ border-radius:12px;
+ margin:5px 0;
+ color:var(--text);
+}
+nav button:hover,nav button.active{
+ background:#f0edff;
+ color:var(--accent);
+}
+main{flex:1;padding:25px;min-width:0}
+.page{display:none}
+.page.active{display:block}
+.card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:17px;
+ padding:20px;
+ margin:14px 0;
+ box-shadow:0 5px 20px #25204b08;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:15px;
+}
+.story{
+ display:inline-grid;
+ place-items:center;
+ width:75px;height:75px;
+ border-radius:50%;
+ background:#eee9ff;
+ color:var(--accent);
+ margin:8px;
+ font-weight:bold;
+}
+.small-btn{
+ border:0;
+ border-radius:9px;
+ background:#eeeaff;
+ color:var(--accent);
+ padding:10px 14px;
+}
+textarea{
+ width:100%;
+ min-height:75px;
+ border:1px solid var(--border);
+ border-radius:10px;
+ padding:12px;
+}
+video{width:100%;max-height:400px;background:#111;border-radius:12px}
+.profile-avatar{
+ width:85px;height:85px;
+ border-radius:50%;
+ display:grid;place-items:center;
+ background:#eeeaff;
+ color:var(--accent);
+ font-size:28px;
+ font-weight:bold;
+}
+@media(max-width:700px){
+ .layout{display:block}
+ nav{
+  width:100%;
+  display:flex;
+  overflow-x:auto;
+  border-right:0;
+  border-bottom:1px solid var(--border);
+  padding:7px;
+ }
+ nav button{
+  min-width:max-content;
+  text-align:center;
+  padding:12px;
+ }
+ main{padding:14px}
+ header{padding:0 15px}
+ .auth-card{padding:23px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<section id="loginScreen" class="auth-screen">
+ <div class="auth-card">
+  <div class="logo">Aloxjon</div>
+  <p class="muted">Create. Connect. Learn.</p>
+  <p class="muted">Founded by Amit Kumar</p>
+
+  <h2>Welcome Back</h2>
+
+  <input id="loginUser"
+   placeholder="Username, Phone Number or Email">
+
+  <div class="password-wrap">
+   <input id="loginPassword" type="password"
+    placeholder="Password">
+   <button class="eye-btn" type="button"
+    onclick="togglePassword('loginPassword',this)">◉</button>
+  </div>
+
+  <button class="primary" onclick="login()">Log In</button>
+
+  <p class="muted">
+   <a href="#" onclick="forgotPassword();return false;">Forgot Password?</a>
+  </p>
+
+  <div class="divider"></div>
+  <p class="muted">New to Aloxjon?</p>
+
+  <button class="secondary" onclick="startSignup()">
+   Create New Account
+  </button>
+
+  <p id="authMessage" class="message"></p>
+ </div>
+</section>
+
+<!-- SIGNUP STEP 1: PHONE OR EMAIL -->
+<section id="signupScreen" class="auth-screen" style="display:none">
+ <div class="auth-card">
+  <div class="logo">Aloxjon</div>
+  <div class="step-label">STEP 1 OF 5</div>
+  <div class="step-line"><div class="step-progress" id="progress"></div></div>
+
+  <div id="identityPage">
+   <h2>Create Your Account</h2>
+   <p class="muted">Choose how you want to register.</p>
+
+   <button class="method-btn selected" id="phoneTab"
+    onclick="chooseMethod('phone')">📱 Continue with Phone Number</button>
+
+   <button class="method-btn" id="emailTab"
+    onclick="chooseMethod('email')">✉ Continue with Email</button>
+
+   <div id="phoneRegistration">
+    <div class="phone-row">
+     <select id="countryCode">
+      <option value="+91">🇮🇳 +91</option>
+      <option value="+1">🇺🇸 +1</option>
+      <option value="+44">🇬🇧 +44</option>
+      <option value="+971">🇦🇪 +971</option>
+      <option value="+61">🇦🇺 +61</option>
+      <option value="+977">🇳🇵 +977</option>
+      <option value="+880">🇧🇩 +880</option>
+     </select>
+     <input id="signupPhone" type="tel"
+      placeholder="Phone Number">
+    </div>
+    <button class="primary" onclick="showOTPMethods()">Continue</button>
+   </div>
+
+   <div id="emailRegistration" style="display:none">
+    <input id="signupEmail" type="email"
+     placeholder="Enter your email address">
+    <button class="primary" onclick="continueEmail()">Continue with Email</button>
+   </div>
+  </div>
+
+  <!-- OTP PAGE -->
+  <div id="otpPage" style="display:none">
+   <button class="back-btn" onclick="backToIdentity()">← Back</button>
+   <h2>Verify Your Number</h2>
+   <p class="muted">Choose where to receive your verification code.</p>
+
+   <button class="method-btn" onclick="chooseOTP('whatsapp')">
+    <b>WhatsApp OTP</b><br>
+    <span class="muted">Receive code on WhatsApp</span>
+   </button>
+
+   <button class="method-btn" onclick="chooseOTP('sms')">
+    <b>SMS OTP</b><br>
+    <span class="muted">Receive code through text message</span>
+   </button>
+
+   <div id="otpEntry" style="display:none">
+    <div id="recaptcha-container"></div>
+    <p class="muted" id="otpDestination"></p>
+    <input id="otpInput" inputmode="numeric"
+     maxlength="6" placeholder="Enter 6-digit OTP">
+
+    <button class="primary" onclick="verifyOTP()">Verify OTP</button>
+
+    <p class="muted" id="resendText">Resend available in 30 seconds</p>
+    <button class="secondary" id="resendButton"
+     onclick="resendOTP()" disabled>Resend OTP</button>
+   </div>
+
+   <p id="otpMessage" class="message"></p>
+  </div>
+
+  <p class="muted" id="signupLoginLink">
+   Already have an account?
+   <a href="#" onclick="showLogin();return false;">Log In</a>
+  </p>
+ </div>
+</section>
+
+<!-- STEP 2: PERSONAL DETAILS -->
+<section id="detailsScreen" class="auth-screen" style="display:none">
+ <div class="auth-card">
+  <div class="logo">Aloxjon</div>
+  <div class="step-label">STEP 2 OF 5</div>
+  <div class="step-line"><div class="step-progress" style="width:40%"></div></div>
+
+  <h2>What's Your Name?</h2>
+  <p class="muted">Enter your full name and create a password.</p>
+
+  <input id="fullName" placeholder="Enter Your Full Name">
+
+  <div class="password-wrap">
+   <input id="newPassword" type="password"
+    placeholder="Create Password">
+   <button class="eye-btn" type="button"
+    onclick="togglePassword('newPassword',this)">◉</button>
+  </div>
+
+  <div class="password-wrap">
+   <input id="confirmNewPassword" type="password"
+    placeholder="Confirm Password">
+   <button class="eye-btn" type="button"
+    onclick="togglePassword('confirmNewPassword',this)">◉</button>
+  </div>
+
+  <button class="primary" onclick="goBirthday()">Continue</button>
+  <p id="detailsMessage" class="message"></p>
+ </div>
+</section>
+
+<!-- STEP 3: BIRTHDAY -->
+<section id="birthdayScreen" class="auth-screen" style="display:none">
+ <div class="auth-card">
+  <div class="logo">Aloxjon</div>
+  <div class="step-label">STEP 3 OF 5</div>
+  <div class="step-line"><div class="step-progress" style="width:60%"></div></div>
+
+  <h2>When's Your Birthday?</h2>
+  <p class="muted">Add your date of birth.</p>
+
+  <div class="phone-row">
+   <select id="birthDay"><option value="">Day</option></select>
+   <select id="birthMonth">
+    <option value="">Month</option>
+    <option value="1">January</option>
+    <option value="2">February</option>
+    <option value="3">March</option>
+    <option value="4">April</option>
+    <option value="5">May</option>
+    <option value="6">June</option>
+    <option value="7">July</option>
+    <option value="8">August</option>
+    <option value="9">September</option>
+    <option value="10">October</option>
+    <option value="11">November</option>
+    <option value="12">December</option>
+   </select>
+  </div>
+
+  <select id="birthYear"><option value="">Year</option></select>
+
+  <button class="primary" onclick="goUsername()">Continue</button>
+  <p id="birthdayMessage" class="message"></p>
+ </div>
+</section>
+
+<!-- STEP 4: USERNAME -->
+<section id="usernameScreen" class="auth-screen" style="display:none">
+ <div class="auth-card">
+  <div class="logo">Aloxjon</div>
+  <div class="step-label">STEP 4 OF 5</div>
+  <div class="step-line"><div class="step-progress" style="width:80%"></div></div>
+
+  <h2>Choose Your Username</h2>
+  <p class="muted">Your unique identity on Aloxjon.</p>
+
+  <input id="newUsername"
+   placeholder="Create Username"
+   oninput="checkUsernameFormat()">
+
+  <p id="usernameMessage" class="message">
+   Use letters, numbers and underscores.
+  </p>
+
+  <button class="primary" onclick="checkUsername()">Check & Continue</button>
+ </div>
+</section>
+
+<!-- STEP 5: REVIEW -->
+<section id="reviewScreen" class="auth-screen" style="display:none">
+ <div class="auth-card">
+  <div class="logo">Aloxjon</div>
+  <div class="step-label">STEP 5 OF 5</div>
+  <div class="step-line"><div class="step-progress" style="width:100%"></div></div>
+
+  <h2>You're Almost Done!</h2>
+  <p class="muted">Review your account details.</p>
+  <div class="card" style="text-align:left">
+   <p><b>Full Name:</b> <span id="reviewName"></span></p>
+   <p><b>Username:</b> <span id="reviewUsername"></span></p>
+   <p><b>Birthday:</b> <span id="reviewBirthday"></span></p>
+   <p><b>Login Method:</b> <span id="reviewMethod"></span></p>
+  </div>
+
+  <button class="primary" onclick="finishSignup()">Finish</button>
+  <p id="finishMessage" class="message"></p>
+ </div>
+</section>
+
+<!-- MAIN APP -->
+<div id="appScreen">
+<header>
+ <strong>Aloxjon</strong>
+ <span>A Digital Universe</span>
+</header>
+
+<div class="layout">
+<nav>
+ <button class="active" onclick="openPage('home',this)">⌂ Home</button>
+ <button onclick="openPage('studio',this)">✦ Studio</button>
+ <button onclick="openPage('chat',this)">▣ Chat</button>
+ <button onclick="openPage('class',this)">▶ Class</button>
+ <button onclick="openPage('profile',this)">◉ My Profile</button>
+</nav>
+
+<main>
+<section id="home" class="page active">
+ <h1>Home Feed</h1>
+ <div class="card">
+  <h3>Stories</h3>
+  <div class="story">Your</div>
+  <div class="story">Friends</div>
+  <div class="story">Explore</div>
+  <div class="story">New</div>
+ </div>
+ <div class="card">
+  <h3>Create a Post</h3>
+  <textarea id="postText" placeholder="What's happening?"></textarea>
+  <button class="primary" onclick="createPost()">Share Post</button>
+ </div>
+ <h2>Feed</h2>
+ <div id="feed">
+  <div class="card">
+   <b>Welcome to Aloxjon</b>
+   <p>Your digital world starts here.</p>
+  </div>
+ </div>
+</section>
+
+<section id="studio" class="page">
+ <h1>Studio</h1>
+ <div class="grid">
+  <div class="card"><h3>My Projects</h3><p>Manage your projects.</p></div>
+  <div class="card"><h3>My Notes</h3><textarea placeholder="Write your notes..."></textarea></div>
+  <div class="card"><h3>3D World</h3><p>Explore creative ideas.</p></div>
+  <div class="card"><h3>AI Lab</h3><p>Your AI workspace.</p></div>
+  <div class="card"><h3>My Library</h3><p>Your learning resources.</p></div>
+  <div class="card"><h3>Team Space</h3><p>Work with your team.</p></div>
+ </div>
+</section>
+
+<section id="chat" class="page">
+ <h1>Chat</h1>
+ <div class="card">
+  <h3>Friends</h3>
+  <p>Real-time messaging will be connected to the secure backend.</p>
+  <input id="friendMessage" placeholder="Write a message...">
+  <button class="small-btn" onclick="demoMessage()">Send</button>
+  <p id="chatMessage"></p>
+ </div>
+</section>
+
+<section id="class" class="page">
+ <h1>Class</h1>
+ <div class="card">
+  <h3>Video Learning</h3>
+  <input type="file" id="videoFile" accept="video/*" onchange="loadVideo(event)">
+  <video id="videoPlayer" controls></video>
+  <p>Playback Speed</p>
+  <select onchange="changeSpeed(this.value)">
+   <option value="1">1x Normal</option>
+   <option value="1.25">1.25x</option>
+   <option value="1.5">1.5x</option>
+   <option value="2">2x</option>
+  </select>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <h1>My Profile</h1>
+ <div class="card">
+  <div class="profile-avatar">AK</div>
+  <h2 id="profileName">Amit Kumar</h2>
+  <p>Founder & Owner — Aloxjon</p>
+  <p id="profileId"></p>
+  <button class="small-btn" onclick="editProfile()">Edit Profile</button>
+ </div>
+ <div class="card">
+  <h3>Settings</h3>
+  <button class="small-btn" onclick="toggleTheme()">Change Theme</button>
+  <button class="small-btn" onclick="logout()">Log Out</button>
+ </div>
+</section>
+</main>
+</div>
+</div>
+
+<script>
+let signupMethod="phone";
+let phoneVerified=false;
+let emailEntered=false;
+let otpTimer=null;
+let secondsLeft=30;
+let usernameChecked=false;
+
+const signupData={};
+
+function showOnly(id){
+ const ids=[
+  "loginScreen","signupScreen","detailsScreen",
+  "birthdayScreen","usernameScreen","reviewScreen","appScreen"
+ ];
+ ids.forEach(x=>document.getElementById(x).style.display="none");
+ document.getElementById(id).style.display=
+  id==="appScreen"?"block":"grid";
+}
+
+function togglePassword(id,button){
+ const field=document.getElementById(id);
+ field.type=field.type==="password"?"text":"password";
+ button.textContent=field.type==="password"?"◉":"◎";
+}
+
+function startSignup(){
+ showOnly("signupScreen");
+ document.getElementById("identityPage").style.display="block";
+ document.getElementById("otpPage").style.display="none";
+}
+
+function showLogin(){
+ showOnly("loginScreen");
+}
+
+function chooseMethod(method){
+ signupMethod=method;
+ document.getElementById("phoneRegistration").style.display=
+  method==="phone"?"block":"none";
+ document.getElementById("emailRegistration").style.display=
+  method==="email"?"block":"none";
+ document.getElementById("phoneTab").classList.toggle("selected",method==="phone");
+ document.getElementById("emailTab").classList.toggle("selected",method==="email");
+ document.getElementById("signupLoginLink").style.display="block";
+}
+
+function showOTPMethods(){
+ const phone=document.getElementById("signupPhone").value.trim();
+ const code=document.getElementById("countryCode").value;
+ if(!/^[0-9]{7,15}$/.test(phone)){
+  alert("Please enter a valid phone number.");
+  return;
+ }
+ signupData.phone=code+phone;
+ document.getElementById("identityPage").style.display="none";
+ document.getElementById("otpPage").style.display="block";
+ document.getElementById("otpEntry").style.display="none";
+ document.getElementById("otpMessage").textContent="";
+}
+
+async function chooseOTP(method) {
+  if (method !== "sms") {
+    document.getElementById("otpMessage").textContent =
+      "Abhi sirf SMS OTP available hai.";
+    return;
+  }
+
+  const phone = signupData.phone;
+
+  document.getElementById("otpDestination").textContent =
+    "SMS OTP: " + phone;
+
+  document.getElementById("otpEntry").style.display = "block";
+  document.getElementById("otpMessage").textContent =
+    "Sending SMS OTP...";
+
+  const result = await window.aloxjonSendSmsOtp(phone);
+
+  if (result.success) {
+    document.getElementById("otpMessage").textContent =
+      "OTP sent! Apna SMS check karo.";
+    startResendTimer();
+  } else {
+    document.getElementById("otpMessage").textContent =
+      "Error: " + result.message;
+  }
+}
+
+function startResendTimer(){
+ clearInterval(otpTimer);
+ secondsLeft=30;
+ const button=document.getElementById("resendButton");
+ const text=document.getElementById("resendText");
+ button.disabled=true;
+ text.textContent="Resend available in 30 seconds";
+ otpTimer=setInterval(()=>{
+  secondsLeft--;
+  text.textContent="Resend available in "+secondsLeft+" seconds";
+  if(secondsLeft<=0){
+   clearInterval(otpTimer);
+   text.textContent="You can request another code now.";
+   button.disabled=false;
+  }
+ },1000);
+}
+
+function resendOTP(){
+ document.getElementById("otpMessage").textContent=
+  "A real OTP cannot be sent until WhatsApp/SMS service is connected.";
+ startResendTimer();
+}
+
+async function verifyOTP() {
+  const code = document.getElementById("otpInput").value.trim();
+  const msg = document.getElementById("otpMessage");
+
+  if (!/^[0-9]{6}$/.test(code)) {
+    msg.textContent = "Please enter a valid 6-digit OTP.";
+    return;
+  }
+
+  msg.textContent = "Verifying OTP...";
+
+  const result = await window.aloxjonVerifySmsOtp(code);
+
+  if (result.success) {
+    phoneVerified = true;
+    msg.textContent = "Phone number verified successfully!";
+    msg.className = "message success";
+
+    setTimeout(() => {
+      showDetails();
+    }, 1000);
+  } else {
+    msg.textContent = result.message;
+    msg.className = "message";
+  }
+}
+
+function backToIdentity(){
+ clearInterval(otpTimer);
+ document.getElementById("otpPage").style.display="none";
+ document.getElementById("identityPage").style.display="block";
+}
+
+function continueEmail(){
+ const email=document.getElementById("signupEmail").value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  alert("Please enter a valid email address.");
+  return;
+ }
+ signupData.email=email;
+ signupMethod="email";
+ emailEntered=true;
+ showDetails();
+}
+
+function showDetails(){
+ document.getElementById("detailsScreen").style.display="grid";
+ document.getElementById("signupScreen").style.display="none";
+ document.getElementById("progress").style.width="40%";
+}
+
+function goBirthday(){
+ const name=document.getElementById("fullName").value.trim();
+ const password=document.getElementById("newPassword").value;
+ const confirm=document.getElementById("confirmNewPassword").value;
+ const msg=document.getElementById("detailsMessage");
+
+ if(!name||!password||!confirm){
+  msg.textContent="Please fill all fields.";
+  return;
+ }
+ if(password.length<8){
+  msg.textContent="Password must contain at least 8 characters.";
+  return;
+ }
+ if(password!==confirm){
+  msg.textContent="Passwords do not match.";
+  return;
+ }
+
+ signupData.fullName=name;
+ signupData.password=password;
+ document.getElementById("detailsScreen").style.display="none";
+ document.getElementById("birthdayScreen").style.display="grid";
+}
+
+function fillDateOptions(){
+ const day=document.getElementById("birthDay");
+ for(let i=1;i<=31;i++){
+  day.add(new Option(i,i));
+ }
+ const year=document.getElementById("birthYear");
+ const current=new Date().getFullYear();
+ for(let i=current;i>=1900;i--){
+  year.add(new Option(i,i));
+ }
+}
+fillDateOptions();
+
+function goUsername(){
+ const day=Number(document.getElementById("birthDay").value);
+ const month=Number(document.getElementById("birthMonth").value);
+ const year=Number(document.getElementById("birthYear").value);
+ const msg=document.getElementById("birthdayMessage");
+
+ if(!day||!month||!year){
+  msg.textContent="Please select your complete birthday.";
+  return;
+ }
+ const date=new Date(year,month-1,day);
+ if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day){
+  msg.textContent="Please select a valid date.";
+  return;
+ }
+ if(date>new Date()){
+  msg.textContent="Birthday cannot be in the future.";
+  return;
+ }
+
+ signupData.birthday=year+"-"+month+"-"+day;
+ document.getElementById("birthdayScreen").style.display="none";
+ document.getElementById("usernameScreen").style.display="grid";
+}
+
+function checkUsernameFormat(){
+ usernameChecked=false;
+ const name=document.getElementById("newUsername").value.trim();
+ const msg=document.getElementById("usernameMessage");
+ if(!/^[a-zA-Z0-9_]{4,20}$/.test(name)){
+  msg.textContent="Use 4–20 letters, numbers or underscores.";
+  return;
+ }
+ msg.textContent="Format looks good. Check availability to continue.";
+}
+
+function checkUsername(){
+ const name=document.getElementById("newUsername").value.trim();
+ const msg=document.getElementById("usernameMessage");
+
+ if(!/^[a-zA-Z0-9_]{4,20}$/.test(name)){
+  msg.textContent="Username must be 4–20 characters.";
+  return;
+ }
+
+ msg.textContent=
+  "Unique username checking needs a connected database. It cannot be confirmed by this demo.";
+}
+
+function finishSignup(){
+ document.getElementById("finishMessage").textContent=
+  "Registration is not connected yet. Secure account creation, OTP verification and username availability need a backend.";
+}
+
+function login(){
+ const user=document.getElementById("loginUser").value.trim();
+ const pass=document.getElementById("loginPassword").value;
+ const msg=document.getElementById("authMessage");
+ if(!user||!pass){
+  msg.textContent="Enter your username, phone/email and password.";
+  return;
+ }
+ msg.textContent="Secure login is not connected yet. Firebase Authentication is required.";
+}
+
+function forgotPassword(){
+ document.getElementById("authMessage").textContent=
+  "Password recovery needs verified email or phone OTP.";
+}
+
+function openPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function createPost(){
+ const text=document.getElementById("postText").value.trim();
+ if(!text)return;
+ const post=document.createElement("div");
+ post.className="card";
+ const title=document.createElement("b");
+ title.textContent="Your Post";
+ const p=document.createElement("p");
+ p.textContent=text;
+ post.append(title,p);
+ document.getElementById("feed").prepend(post);
+ document.getElementById("postText").value="";
+}
+
+function demoMessage(){
+ const value=document.getElementById("friendMessage").value.trim();
+ document.getElementById("chatMessage").textContent=
+  value?"Demo message: "+value:"Write a message first.";
+}
+
+function loadVideo(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ document.getElementById("videoPlayer").src=URL.createObjectURL(file);
+}
+
+function changeSpeed(value){
+ document.getElementById("videoPlayer").playbackRate=Number(value);
+}
+
+function editProfile(){
+ const name=prompt("Enter profile name:");
+ if(name&&name.trim()){
+  document.getElementById("profileName").textContent=name.trim();
+ }
+}
+
+function toggleTheme(){
+ const dark=document.body.dataset.theme!=="dark";
+ document.body.dataset.theme=dark?"dark":"";
+ document.documentElement.style.setProperty("--bg",dark?"#171827":"#f5f6fc");
+ document.documentElement.style.setProperty("--text",dark?"#ffffff":"#20243a");
+}
+
+function logout(){
+ showOnly("loginScreen");
+ document.getElementById("loginPassword").value="";
+}
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+import {
+  getAuth,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+import {
+  getFirestore
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCmcQdhYrosja9qaeGKnGF_rMA-2xL-4-s",
+  authDomain: "aloxjen.firebaseapp.com",
+  projectId: "aloxjen",
+  storageBucket: "aloxjen.firebasestorage.app",
+  messagingSenderId: "661371698378",
+  appId: "1:661371698378:web:a712969e3d54af42aa8833",
+  measurementId: "G-T23EWME3RR"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+auth.languageCode = "en";
+
+let recaptchaVerifier;
+let confirmationResult;
+
+window.aloxjonSendSmsOtp = async function(phone) {
+  try {
+    if (!recaptchaVerifier) {
+      recaptchaVerifier = new RecaptchaVerifier(
+        auth,
+        "recaptcha-container",
+        { size: "normal" }
+      );
+    }
+
+    await recaptchaVerifier.render();
+
+    confirmationResult = await signInWithPhoneNumber(
+      auth,
+      phone,
+      recaptchaVerifier
+    );
+
+    return { success: true };
+  } catch (error) {
+    console.error(error);
+    return { success: false, message: error.message };
+  }
+};
+
+window.aloxjonVerifySmsOtp = async function(code) {
+  try {
+    if (!confirmationResult) {
+      return { success: false, message: "Pehle OTP request karo." };
+    }
+
+    const result = await confirmationResult.confirm(code);
+
+    return { success: true, user: result.user };
+  } catch (error) {
+    console.error(error);
+    return { success: false, message: "OTP galat hai ya expire ho gaya." };
+  }
+};
+
+console.log("Aloxjon Firebase Connected!");
+</script>
+</body>
+</html>
